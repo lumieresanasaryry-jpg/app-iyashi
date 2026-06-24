@@ -76,6 +76,92 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* ================= PRINT / PDF EXPORT STYLES ================= */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #1e293b !important;
+                font-size: 12pt;
+                min-height: auto;
+            }
+            /* Hide unnecessary UI elements */
+            header, 
+            footer, 
+            canvas, 
+            #sound-toggle, 
+            #screen-home, 
+            #screen-assessment, 
+            #screen-loading, 
+            #screen-breathing-only,
+            .flex-col.sm\\:flex-row.gap-4, /* Hide action buttons */
+            #toast-message {
+                display: none !important;
+            }
+            /* Force result screen to show nicely */
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #screen-result {
+                display: block !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            /* Style the amulet card as a beautiful lettersheet */
+            #amulet-card {
+                background: #fdfbf7 !important; /* Soft paper white */
+                border: 2px solid #ddd6fe !important;
+                color: #1e1b4b !important;
+                box-shadow: none !important;
+                border-radius: 16px !important;
+                padding: 2rem !important;
+                margin-bottom: 2rem !important;
+                page-break-inside: avoid;
+            }
+            #amulet-card p, #amulet-card h3 {
+                color: #1e1b4b !important;
+            }
+            #result-title {
+                font-size: 18pt !important;
+                background: none !important;
+                -webkit-text-fill-color: initial !important;
+                color: #4c1d95 !important;
+                border-bottom: 1px solid #ddd6fe;
+                padding-bottom: 0.5rem;
+            }
+            #result-message {
+                color: #334155 !important;
+                line-height: 1.6 !important;
+                font-size: 11pt !important;
+            }
+            #result-affirmation {
+                color: #b45309 !important; /* Soft warm color for printing */
+                font-size: 12pt !important;
+            }
+            /* Style selfcare section */
+            #selfcare-container {
+                display: grid !important;
+                grid-template-cols: repeat(3, minmax(0, 1fr)) !important;
+                gap: 1rem !important;
+                page-break-inside: avoid;
+            }
+            #selfcare-container > div {
+                background: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+                color: #334155 !important;
+                border-radius: 12px !important;
+                box-shadow: none !important;
+                padding: 1rem !important;
+            }
+            #selfcare-container h5 {
+                color: #0f172a !important;
+            }
+            #selfcare-container p {
+                color: #475569 !important;
+            }
+        }
     </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col justify-between relative antialiased">
@@ -100,7 +186,7 @@
             <button id="sound-toggle" class="p-2.5 rounded-full glass-panel hover:bg-white/10 transition text-purple-300 hover:text-white" title="癒やしの音楽を再生">
                 <i class="fa-solid fa-volume-xmark" id="sound-icon"></i>
             </button>
-            <button onclick="showBreathingSession()" class="px-3.5 py-1.5 rounded-full text-xs font-medium glass-panel border border-purple-500/30 text-purple-200 hover:bg-purple-500/10 transition flex items-center gap-1.5">
+            <button onclick="showBreathingSession()" class="px-3.5 py-1.5 rounded-full text-xs font-medium glass-panel border border-purple-500/30 text-purple-200 hover:bg-purple-500/10 transition flex items-center gap-1.5" title="マインドフルネス深呼吸">
                 <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
                 深呼吸する
             </button>
@@ -236,9 +322,13 @@
 
             <!-- Result Actions -->
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
-                <button onclick="copyToClipboard()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl glass-panel hover:bg-white/10 transition text-sm font-medium flex items-center justify-center gap-2">
+                <button onclick="copyToClipboard()" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl glass-panel hover:bg-white/10 transition text-sm font-medium flex items-center justify-center gap-2 text-slate-300 hover:text-white" title="文章をクリップボードにコピー">
                     <i class="fa-regular fa-copy"></i>
-                    お守りテキストをコピーする
+                    文章をコピーする
+                </button>
+                <button onclick="exportToPDF()" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-purple-200 hover:text-white font-medium transition text-sm flex items-center justify-center gap-2" title="PDFとして保存・印刷する">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    PDF保存 / 印刷
                 </button>
                 <button onclick="restartApp()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold transition text-sm shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-rotate-left"></i>
@@ -249,7 +339,7 @@
             <!-- Toast Notification Container -->
             <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-slate-800 border border-purple-500/30 text-xs text-purple-200 shadow-xl opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
                 <i class="fa-solid fa-circle-check text-green-400"></i>
-                <span>メッセージをコピーしました</span>
+                <span id="toast-text">メッセージをコピーしました</span>
             </div>
         </section>
 
@@ -344,7 +434,7 @@
                 subtitle: '今のあなたが一番ほっとする空気感を選んでください',
                 type: 'radio',
                 options: [
-                    { value: 'empathy', label: 'そっと寄り添い、共感してほしい', desc: '優しくあなたの感情を受け止めます' },
+                    { value: 'empathy', label: 'そっと寄りともい、共感してほしい', desc: '優しくあなたの感情を受け止めます' },
                     { value: 'cheer', label: '背中を優しく押して、元気づけてほしい', desc: '前を向くためのパワーを分け与えます' },
                     { value: 'advice', label: '簡単なセルフケアやヒントを教えてほしい', desc: '心穏やかに暮らすための知恵をお届けします' },
                     { value: 'quiet', label: '多くを語らず、温かく見守ってほしい', desc: '静かでシンプルなお守り言葉を贈ります' }
@@ -708,6 +798,7 @@
             nextQuestion();
         }
 
+        // Checkbox toggle logic
         function toggleCategory(catValue) {
             const index = answers.categories.indexOf(catValue);
             if (index > -1) {
@@ -771,9 +862,9 @@
         let breathInterval;
         function startBreathingSync() {
             const steps = [
-                { text: '吸って...', duration: 4, isBreatheIn: true },
-                { text: '止めて...', duration: 2, isHold: true },
-                { text: '吐いて...', duration: 4, isBreatheIn: false }
+                { text: 'ゆっくり吸って...', duration: 5, isBreatheIn: true },
+                { text: 'そっと止めて...', duration: 3, isHold: true },
+                { text: '細く長く吐いて...', duration: 7, isBreatheIn: false }
             ];
             
             let currentPhase = 0;
@@ -846,11 +937,23 @@
             document.getElementById('screen-assessment').classList.add('hidden');
             document.getElementById('screen-loading').classList.remove('hidden');
 
-            // Simulate mind synthesis with therapeutic loading delay of exactly 3 seconds
-            setTimeout(() => {
-                const result = buildCustomAmulet(answers);
-                renderAmuletResult(result);
-            }, 3000);
+            let timeLeft = 30; // 15秒の深呼吸サイクル × 2回（ちょうど30秒）
+            const titleEl = document.getElementById('loading-title');
+            const subtitleEl = document.getElementById('loading-subtitle');
+            
+            titleEl.innerText = "ココロを整える深呼吸の時間";
+            subtitleEl.innerText = `ゆっくり深呼吸を2回繰り返しましょう。呼吸が整う頃にお守りを届けます... (あと ${timeLeft} 秒)`;
+
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft > 0) {
+                    subtitleEl.innerText = `ゆっくり深呼吸を2回繰り返しましょう。呼吸が整う頃にお守りを届けます... (あと ${timeLeft} 秒)`;
+                } else {
+                    clearInterval(timerInterval);
+                    const result = buildCustomAmulet(answers);
+                    renderAmuletResult(result);
+                }
+            }, 1000);
         }
 
         function buildCustomAmulet(answers) {
@@ -955,11 +1058,28 @@
             document.execCommand('copy');
             document.body.removeChild(el);
 
+            showToast("メッセージをコピーしました");
+            playShortChime();
+        }
+
+        // Export/Print to PDF function
+        function exportToPDF() {
+            showToast("印刷・PDF生成の準備をしています...");
+            
+            // Short delay to let the toast show up, then trigger the native print/save dialog
+            setTimeout(() => {
+                window.print();
+            }, 800);
+        }
+
+        // Utility Toast Function
+        function showToast(text) {
             const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            
+            toastText.innerText = text;
             toast.classList.remove('opacity-0');
             toast.classList.add('opacity-100');
-            
-            playShortChime();
 
             setTimeout(() => {
                 toast.classList.remove('opacity-100');
