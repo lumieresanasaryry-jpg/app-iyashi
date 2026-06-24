@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ココロお守り - あなたに寄り添うAIギフト</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&family=Noto+Sans+JP:wght=300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for healing sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans JP', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        twilight: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            800: '#1e1b4b',
+                            900: '#0f172a',
+                        },
+                        healing: {
+                            peach: '#FFDECE',
+                            lavender: '#E8E5FF',
+                            mint: '#D1FAE5',
+                            gold: '#FCD34D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth scroll and transitions */
+        body {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(30, 27, 75, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
+            transform: translateY(-2px);
+        }
+        /* Custom breath animation */
+        @keyframes breath {
+            0%, 100% { transform: scale(0.85); background-color: rgba(167, 139, 250, 0.2); }
+            45% { transform: scale(1.2); background-color: rgba(167, 139, 250, 0.5); }
+            55% { transform: scale(1.2); background-color: rgba(167, 139, 250, 0.5); }
+        }
+        .breath-ring {
+            animation: breath 10s ease-in-out infinite;
+        }
+        /* Fade transition */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between relative antialiased">
+
+    <!-- Background Moving Orbs (Canvas) -->
+    <canvas id="bg-canvas" class="absolute inset-0 w-full h-full -z-10 pointer-events-none"></canvas>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-6xl mx-auto px-6 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-400 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-purple-200 to-pink-200">ココロお守り</h1>
+                <p class="text-xs text-purple-300">あなたに寄り添う、言葉の温もり</p>
+            </div>
+        </div>
+        
+        <!-- Audio & Settings Controller -->
+        <div class="flex items-center gap-3">
+            <button id="sound-toggle" class="p-2.5 rounded-full glass-panel hover:bg-white/10 transition text-purple-300 hover:text-white" title="癒やしの音楽を再生">
+                <i class="fa-solid fa-volume-xmark" id="sound-icon"></i>
+            </button>
+            <button onclick="showBreathingSession()" class="px-3.5 py-1.5 rounded-full text-xs font-medium glass-panel border border-purple-500/30 text-purple-200 hover:bg-purple-500/10 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                深呼吸する
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-2xl mx-auto px-4 py-8 flex flex-col justify-center z-10">
+        
+        <!-- ================= HOME SCREEN ================= -->
+        <section id="screen-home" class="space-y-8 text-center fade-in">
+            <div class="space-y-4">
+                <span class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-purple-300 bg-purple-950/40 border border-purple-800/50 inline-block uppercase">Mindfulness Companion</span>
+                <h2 class="text-3xl md:text-4xl font-bold leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-100 to-pink-100">
+                    心が少し疲れた時、<br>そっと寄り添う言葉を。
+                </h2>
+                <p class="text-slate-300 text-sm md:text-base max-w-md mx-auto leading-relaxed">
+                    今のあなたの気持ちをいくつかの質問で教えてください。あなたの心境に深く寄り添い、心が軽くなる「お守りメッセージ」と「セルフケア」を優しくお届けします。
+                </p>
+            </div>
+
+            <!-- Beautiful Interactive Center Art -->
+            <div class="relative w-48 h-48 mx-auto my-6 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-purple-500/10 blur-xl animate-pulse"></div>
+                <div class="absolute w-40 h-40 rounded-full border border-purple-500/20 animate-spin" style="animation-duration: 20s;"></div>
+                <div class="absolute w-32 h-32 rounded-full border border-pink-400/20 animate-spin" style="animation-duration: 12s; animation-direction: reverse;"></div>
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-purple-600/80 to-pink-500/80 flex items-center justify-center shadow-inner shadow-white/10 relative z-10 cursor-pointer hover:scale-105 transition-transform duration-300" onclick="startAssessment()">
+                    <i class="fa-solid fa-heart text-white text-3xl animate-bounce" style="animation-duration: 2.5s;"></i>
+                </div>
+            </div>
+
+            <div>
+                <button onclick="startAssessment()" class="glow-button px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 font-semibold text-white tracking-wide shadow-lg shadow-purple-500/25 inline-flex items-center gap-3">
+                    お守りをつくりはじめる
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <p class="text-xs text-purple-400 mt-3"><i class="fa-solid fa-shield-halved mr-1"></i> 完全オフライン設計：入力内容は端末内でのみ処理されます</p>
+            </div>
+        </section>
+
+        <!-- ================= ASSESSMENT SCREEN ================= -->
+        <section id="screen-assessment" class="hidden glass-panel rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden fade-in">
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800/50 h-1.5 rounded-full overflow-hidden mb-8">
+                <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-400 h-full w-1/3 transition-all duration-500 ease-out"></div>
+            </div>
+
+            <div id="question-container" class="space-y-6">
+                <!-- Questions will be injected here dynamically -->
+            </div>
+
+            <!-- Assessment Navigation -->
+            <div class="flex justify-between items-center mt-8 pt-4 border-t border-slate-700/50">
+                <button id="btn-back" onclick="previousQuestion()" class="px-5 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    戻る
+                </button>
+                <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium shadow-lg shadow-purple-600/20 transition flex items-center gap-2 text-sm">
+                    進む
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= LOADING & BREATHING SCREEN ================= -->
+        <section id="screen-loading" class="hidden text-center space-y-8 fade-in">
+            <div class="space-y-3">
+                <h3 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-200 to-pink-200" id="loading-title">心を整えながらお待ちください</h3>
+                <p class="text-purple-300 text-sm" id="loading-subtitle">あなたのココロに寄り添うお守り言葉を優しく紡いでいます...</p>
+            </div>
+
+            <!-- Mindfulness Breathing Companion During Loading -->
+            <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+                <!-- Pulsing outer circle -->
+                <div class="absolute inset-0 rounded-full border border-purple-500/10 scale-110"></div>
+                <!-- Dynamic breath ring -->
+                <div id="breath-circle" class="breath-ring absolute w-48 h-48 rounded-full flex flex-col items-center justify-center text-white font-medium text-lg shadow-2xl shadow-purple-500/10">
+                    <span id="breath-text" class="tracking-widest">吸って...</span>
+                    <span id="breath-timer" class="text-xs opacity-60 mt-1">4秒</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 max-w-xs mx-auto italic">
+                「息を吸う時、新しいエネルギーが体に入り、吐く時、心の中のモヤモヤが出ていくのをイメージしましょう」
+            </p>
+        </section>
+
+        <!-- ================= RESULT SCREEN (THE AMULET) ================= -->
+        <section id="screen-result" class="hidden space-y-8 fade-in">
+            
+            <!-- The Amulet Card (Shareable/Saveable) -->
+            <div id="amulet-card" class="relative glass-panel rounded-3xl p-8 md:p-10 shadow-2xl border border-purple-500/30 overflow-hidden bg-gradient-to-b from-indigo-950/40 to-slate-950/80">
+                <!-- Decorative Frame Elements -->
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400"></div>
+                <div class="absolute top-4 right-4 text-purple-400/20 text-6xl pointer-events-none"><i class="fa-solid fa-quote-right"></i></div>
+                
+                <div class="space-y-6 relative z-10 text-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wider text-pink-300 bg-pink-950/40 border border-pink-500/30">
+                        <i class="fa-solid fa-gift"></i> 心に届くお守り言葉
+                    </span>
+
+                    <!-- Personalized Title -->
+                    <h3 id="result-title" class="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 to-pink-200 tracking-wide mt-2">
+                        <!-- Loaded dynamically -->
+                    </h3>
+
+                    <!-- Message Body -->
+                    <div class="text-left py-4 px-2 md:px-4">
+                        <p id="result-message" class="text-slate-200 text-sm md:text-base leading-relaxed whitespace-pre-wrap font-light">
+                            <!-- Loaded dynamically -->
+                        </p>
+                    </div>
+
+                    <!-- Short Positive Affirmation Badge -->
+                    <div class="py-3 px-6 rounded-2xl bg-purple-500/10 border border-purple-400/20 inline-block max-w-sm mx-auto">
+                        <span class="text-xs text-purple-300 uppercase block tracking-widest mb-1">今日を支えるおまじない</span>
+                        <p id="result-affirmation" class="text-sm md:text-base font-semibold text-pink-200 tracking-wide"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Self Care Suggestions -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles text-pink-400"></i>
+                    <h4 class="text-base font-semibold text-slate-100">今日を心地よく過ごすためのセルフケア</h4>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="selfcare-container">
+                    <!-- Injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Result Actions -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
+                <button onclick="copyToClipboard()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl glass-panel hover:bg-white/10 transition text-sm font-medium flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    お守りテキストをコピーする
+                </button>
+                <button onclick="restartApp()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold transition text-sm shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    もう一度相談する
+                </button>
+            </div>
+            
+            <!-- Toast Notification Container -->
+            <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-slate-800 border border-purple-500/30 text-xs text-purple-200 shadow-xl opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-green-400"></i>
+                <span>メッセージをコピーしました</span>
+            </div>
+        </section>
+
+        <!-- ================= MANUAL BREATHING SESSION SCREEN ================= -->
+        <section id="screen-breathing-only" class="hidden text-center space-y-8 fade-in">
+            <div class="space-y-3">
+                <span class="px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider text-green-300 bg-green-950/40 border border-green-800/50 inline-block uppercase">Mindfulness Breath</span>
+                <h3 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-200 to-cyan-200">ココロ穏やか呼吸法</h3>
+                <p class="text-emerald-300/80 text-xs max-w-sm mx-auto leading-relaxed">
+                    深くゆっくりと息を吸って、吐くことで自律神経が整い、心が静まります。いつでも自分のペースで終了してください。
+                </p>
+            </div>
+
+            <!-- Focused Breathing Guide -->
+            <div class="relative w-72 h-72 mx-auto flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border border-emerald-500/10 scale-110"></div>
+                <div id="breath-circle-manual" class="breath-ring absolute w-52 h-52 rounded-full flex flex-col items-center justify-center text-white font-semibold text-xl shadow-2xl shadow-emerald-500/10" style="background-color: rgba(16, 185, 129, 0.2);">
+                    <span id="breath-text-manual" class="tracking-widest">吸って...</span>
+                    <span id="breath-timer-manual" class="text-xs opacity-60 mt-1">4秒</span>
+                </div>
+            </div>
+
+            <div class="pt-4">
+                <button onclick="exitBreathingSession()" class="px-6 py-2.5 rounded-xl glass-panel border border-emerald-500/30 hover:bg-emerald-500/10 transition text-emerald-200 text-sm font-medium">
+                    呼吸セッションを終える
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="w-full max-w-6xl mx-auto px-6 py-6 border-t border-slate-800/40 text-center text-xs text-slate-500 z-10 space-y-1">
+        <p>&copy; 2026 ココロお守り. Crafted with empathy (Serverless & Private).</p>
+        <p class="text-slate-600">※本アプリは端末内のみで動作し、外部サーバーへのデータ送信は一切行いません。</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // State variables
+        let currentStep = 0;
+        let answers = {
+            mood: '',
+            categories: [],
+            detail: '',
+            tone: ''
+        };
+        
+        // Tone.js Sound State & Initialization
+        let synth;
+        let isMuted = true;
+        let ambientLoop;
+
+        // Interactive background variables
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        // Question List
+        const questions = [
+            {
+                id: 'mood',
+                title: '今のあなたの気分は、一番どれに近いですか？',
+                subtitle: '直感で選んでみてくださいね',
+                type: 'mood',
+                options: [
+                    { value: 'tired', label: 'ヘトヘト・お疲れ', emoji: '🥱' },
+                    { value: 'anxious', label: 'モヤモヤ・焦り', emoji: '🌀' },
+                    { value: 'sad', label: 'しょんぼり・寂しい', emoji: '🥺' },
+                    { value: 'angry', label: 'イライラ・怒り', emoji: '⚡' },
+                    { value: 'neutral', label: 'なんとも言えない', emoji: '🌫️' }
+                ]
+            },
+            {
+                id: 'detail',
+                title: '最近、何があなたの心を少し重くしていますか？',
+                subtitle: '当てはまるタグを選び、よければ自由に言葉にしてみてください（空欄でも大丈夫です）',
+                type: 'checkbox-text',
+                tags: [
+                    { value: 'work', label: '仕事や勉強' },
+                    { value: 'relationship', label: '人間関係の悩み' },
+                    { value: 'future', label: '将来やお金への不安' },
+                    { value: 'health', label: 'からだや眠りの調子' },
+                    { value: 'self', label: '自分の不甲斐なさ' },
+                    { value: 'none', label: '特にないけれど、なんとなく' }
+                ],
+                placeholder: '言葉にできそうなことがあれば、ここに自由に書いてくださいね。吐き出すだけでもすっきりします。'
+            },
+            {
+                id: 'tone',
+                title: '今、どんなトーンで言葉をかけられたいですか？',
+                subtitle: '今のあなたが一番ほっとする空気感を選んでください',
+                type: 'radio',
+                options: [
+                    { value: 'empathy', label: 'そっと寄り添い、共感してほしい', desc: '優しくあなたの感情を受け止めます' },
+                    { value: 'cheer', label: '背中を優しく押して、元気づけてほしい', desc: '前を向くためのパワーを分け与えます' },
+                    { value: 'advice', label: '簡単なセルフケアやヒントを教えてほしい', desc: '心穏やかに暮らすための知恵をお届けします' },
+                    { value: 'quiet', label: '多くを語らず、温かく見守ってほしい', desc: '静かでシンプルなお守り言葉を贈ります' }
+                ]
+            }
+        ];
+
+        // Database for Local Generation (Highly poetic & Empathetic templates)
+        const localAmuletDB = {
+            moodTemplates: {
+                tired: {
+                    intro: "毎日本当によくがんばっていますね。肩がすこし内側に入って、呼吸が浅くなっていませんか？重たい荷物を一度ここに置いて、ふぅっと長い息を吐き出しましょう。",
+                    categories: {
+                        work: "仕事や勉強の山を前にして、頭が休まる暇がなかったのでしょう。進んでいる感覚がなくても、今日を無事に乗り切っただけであなたの勝ちです。",
+                        relationship: "人との関わりの中で、気を遣いすぎて擦り切れてしまったのですね。優しいあなただからこそ、相手の空気まで背負ってしまったのかもしれません。",
+                        future: "先が見えない道を進むのは、暗闇を歩くようで体力を奪われます。焦る必要はありません。一歩は小さくて良いのです。",
+                        health: "からだの調子が乗らないと、心の風通しも悪くなってしまいます。まずは体を温めることだけを考えましょう。",
+                        self: "『自分をもっと追い込まなきゃ』と責めていませんか？あなたはもう、十分すぎるほど全力を尽くしていますよ。",
+                        none: "理由はないけれど、ただただバッテリーが切れてしまったような感覚。そういう時は心からのサインです。ただお布団に包まれましょう。"
+                    }
+                },
+                anxious: {
+                    intro: "心の中に霧が立ち込めて、出口が見えなくなっているような感覚ですね。焦る気持ちが背中を押すけれど、今はあえて『動かないこと』も立派な選択肢です。",
+                    categories: {
+                        work: "やるべきことのリストが頭をぐるぐる回っているのですね。一度すべてを忘れて、目の前の一杯のお茶に意識を向けてみましょう。",
+                        relationship: "『あの言葉、どういう意味だったんだろう』と考え出すとキリがありません。あなたの優しさは、自分を守るために使って良いのですよ。",
+                        future: "未来の不安は、まだ起こっていないファンタジーのようなもの。私たちは『今、この瞬間の1秒』にしか生きられません。大丈夫です、なんとかなります。",
+                        health: "眠れなかったり、胃がキュッとなったり。体が一生懸命、あなたに『休んで』とメッセージを送っています。",
+                        self: "周りと自分を比べて、取り残されたように感じているのですね。あなたの歩むスピードは、あなただけの美しいオリジナルです。",
+                        none: "理由のないモヤモヤは、心が次のステップに進むための衣替えの季節。無理に理由を探さず、嵐が過ぎるのを待ちましょう。"
+                    }
+                },
+                sad: {
+                    intro: "胸の奥が少しキュッと痛むような、寂しさと切なさが広がっていますね。泣きたい時は、涙を我慢しなくて大丈夫。それは心が純粋にリセットを求めている証拠です。",
+                    categories: {
+                        work: "がんばりが空回りしたように感じて、自信を失ってしまったのかもしれません。結果がどうあれ、あなたの挑戦はそれ自体が美しいものです。",
+                        relationship: "ぽつんと一人きりのような、心が通い合わない寂しさを感じたのですね。あなたの価値を、誰かの態度で決めさせてはいけません。",
+                        future: "この先もずっとこのままかもしれない、という孤独。でも、夜が明けない日はありません。必ず新しい朝が、優しい風を連れてきます。",
+                        health: "体が弱っていると、悲しい気持ちがふっと忍び込んできます。今日は自分を赤ちゃんのように、とことん甘やかしてください。",
+                        self: "自分が嫌いになりそうな瞬間。でも、あなたを一番長く愛せるのはあなた自身です。まずはそのおでこをそっと撫でてあげて。",
+                        none: "言葉にできない寂しさ。それは、心の奥にある『休みたい』という本音かもしれません。暖かくして、ただ目を閉じましょう。"
+                    }
+                },
+                angry: {
+                    intro: "胸の奥がチリチリと熱く燃えて、落ち着かない状態ですね。怒りやイライラは、あなたが『自分を大切にしたい、理不尽を許したくない』と叫んでいる、とても大切な防衛本能です。",
+                    categories: {
+                        work: "思い通りに進まないことや、不条理な環境に納得がいかないのですね。その熱いエネルギーを、自分を癒す美味しいものを食べる力に変えましょう。",
+                        relationship: "人との境界線が踏み荒らされたような悔しさ。怒っても大丈夫です。その上で、そっとその人から心の距離を大きく置きましょう。",
+                        future: "現状への焦りが、苛立ちに変わっているのかもしれません。変わりたいという強いエネルギーがある証拠です。方向はゆっくり定めていきましょう。",
+                        health: "体がこわばって、呼吸が荒くなっています。大きく息を吸って、口から『はぁぁ』と大きなため息を吐き出して、熱を逃がしましょう。",
+                        self: "できない自分に苛立ってしまう。でも、完璧な人間なんてどこにもいません。不器用な部分も含めて、あなたが愛おしいのです。",
+                        none: "なんだか分からないけれど、トゲトゲしてしまう。それは心が『もう限界だよ、誰も近づけないで』とバリアを張っているのです。静かに引きこもりましょう。"
+                    }
+                },
+                neutral: {
+                    intro: "心が凪（なぎ）のようでもあり、あるいは少し感覚が麻痺しているような、不思議な静けさ。何もないということも、心があなたをニュートラルに守ろうとしている証拠です。",
+                    categories: {
+                        work: "日々がただ淡々と過ぎて、少し退屈や疲れを感じているのかもしれませんね。小さな変化を、ほんの少しだけスパイスにしてみましょう。",
+                        relationship: "人と関わることへの関心が、すこし薄れている時期なのかもしれません。今は自分だけの秘密基地を心の中に作り、楽しむ時間です。",
+                        future: "焦りはないけれど、どこか遠くを眺めているような気分。立ち止まって、じっくりと次の旅の準備をするには最適な状態です。",
+                        health: "波がないからこそ、日々の睡眠や食事がおろそかになりがち。体がそっと求めるものに、そっと耳を傾けてあげましょう。",
+                        self: "自分自身がなんだかぼやけて見える。そういう時は、ただ五感（触れる、味わう、香る）に集中してみるのがおすすめです。",
+                        none: "なにもない、ニュートラルな時間。ただ存在していること。それ自体が奇跡であり、素晴らしい状態なのです。"
+                    }
+                }
+            },
+            toneModifiers: {
+                empathy: {
+                    titlePrefix: "あなただけの、小さなお守り",
+                    suffix: "\n\nただ、今日を生き抜いてくれた。そのこと自体が、本当に素晴らしいことなのです。どうか自分を責めず、温かいお布団の中で、丸くなってお休みくださいね。私はいつでも、あなたの味方です。",
+                    affirmation: "「私は、今の私のままで十分に価値がある」"
+                },
+                cheer: {
+                    titlePrefix: "明日への灯火（ともしび）",
+                    suffix: "\n\n今のどんよりした空気は、これから飛び立つためのちょっとした休息期間。大丈夫、あなたの中にある強さは、消えていません。明日、小さな一歩を一緒に踏み出しましょう！",
+                    affirmation: "「明日には明日の、優しい風が吹く」"
+                },
+                advice: {
+                    titlePrefix: "心をととのえる処方箋",
+                    suffix: "\n\n心がざわつくときは、体を先に整えるのが最短の近道。今日は少しだけ早くスマホの画面を伏せて、自分の吐き出す息の温かさに耳を澄ませてみましょう。きっと穏やかになれます。",
+                    affirmation: "「焦らず、ひとつずつ、私のペースで」"
+                },
+                quiet: {
+                    titlePrefix: "静かなるお守り",
+                    suffix: "\n\n多くは語りません。ただ、あなたがそこにいてくれるだけで十分です。そっと目をつぶって、温かい夜に包まれてください。",
+                    affirmation: "「ただ、息をして、ここにいればいい」"
+                }
+            },
+            selfCares: {
+                work: [
+                    { title: "デスクトップを閉じて5分瞑想", description: "パソコンや教科書を完全に閉じ、頭を空っぽにして5回深呼吸します。" },
+                    { title: "手を温かい水で洗う", description: "温かいお湯で手を洗い、じわっと熱が指先に伝わる感覚に意識を集中します。" },
+                    { title: "TODOリストを捨てる", description: "今日のタスクはもう終了。明日できることは、明日の自分に託しましょう。" }
+                ],
+                relationship: [
+                    { title: "スマホを機内モードにする", description: "1時間だけSNSやメッセージから完全に離れ、自分だけの静寂を作ります。" },
+                    { title: "お気に入りの香りをまとう", description: "アロマやハンドクリームなど、自分のためだけの好きな香りに包まれます。" },
+                    { title: "境界線を描くイメージ", description: "目を閉じ、他人の感情が自分の心に入ってこない「光のバリア」を想像します。" }
+                ],
+                future: [
+                    { title: "ココアや白湯を飲む", description: "温かい水分が胃に届く温もりを感じ、体から『今ここ』の安心感を広げます。" },
+                    { title: "足の裏をマッサージする", description: "しっかりと大地を踏みしめる足を労い、現実の感覚へと意識を引き戻します。" },
+                    { title: "5年後の自分からの手紙", description: "すべてを乗り越えて幸せに暮らしている未来の自分が、今の自分に『大丈夫だよ』と微笑む姿を想像します。" }
+                ],
+                health: [
+                    { title: "首の後ろを温める", description: "蒸しタオルやネックピローで首の後ろを温め、副交感神経を優位にします。" },
+                    { title: "軽いストレッチ", description: "寝転がったまま背伸びをし、体に溜まった余分な力を「ふぅー」と吐き出します。" },
+                    { title: "ハーブティーを淹れる", description: "カフェインレスの温かい飲み物で、内側から体をじんわりと満たします。" }
+                ],
+                self: [
+                    { title: "自分へのハグ", description: "胸の前で両腕をクロスさせ、自分の肩をトントンと優しく叩いて『よくやってる』と呟きます。" },
+                    { title: "できたことノート", description: "「朝起きた」「水を飲んだ」など、どんなに小さなことでも良いので3つ自分を褒めます。" },
+                    { title: "鏡の自分に微笑む", description: "鏡に向かって、がんばっている自分の顔を優しく見つめ、口角を少し上げてみます。" }
+                ],
+                none: [
+                    { title: "お気に入りの靴下を履く", description: "足元をふかふかの靴下で温め、安心感に包まれます。" },
+                    { title: "ただ横になり天井を見つめる", description: "何かをしようとせず、ただ重力に身を任せてベッドに体を沈めます。" },
+                    { title: "お気に入りの音楽を1曲だけ", description: "目をつぶって、美しい音色だけに意識をすべて傾けます。" }
+                ]
+            }
+        };
+
+        // Initial setup on Window Load
+        window.onload = function() {
+            initBackgroundParticles();
+            setupAudio();
+            
+            // Handle resizing of the canvas
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            animateParticles();
+            
+            // Start automatic breathing cycle visual update
+            startBreathingSync();
+        };
+
+        // Canvas Interactive Particles
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initBackgroundParticles() {
+            particles = [];
+            const count = 15;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    radius: Math.random() * 100 + 100,
+                    color: i % 2 === 0 ? 'rgba(124, 58, 237, 0.04)' : 'rgba(236, 72, 153, 0.03)',
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Boundary detection
+                if (p.x < -p.radius) p.x = canvas.width + p.radius;
+                if (p.x > canvas.width + p.radius) p.x = -p.radius;
+                if (p.y < -p.radius) p.y = canvas.height + p.radius;
+                if (p.y > canvas.height + p.radius) p.y = -p.radius;
+
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+                gradient.addColorStop(0, p.color);
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Audio Setup using Tone.js for soft generative ambient pads
+        function setupAudio() {
+            const toggleBtn = document.getElementById('sound-toggle');
+            toggleBtn.addEventListener('click', toggleMute);
+        }
+
+        async function toggleMute() {
+            const icon = document.getElementById('sound-icon');
+            
+            if (isMuted) {
+                await Tone.start();
+                
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: {
+                        attack: 2,
+                        decay: 2,
+                        sustain: 0.8,
+                        release: 3
+                    }
+                }).toDestination();
+                
+                synth.volume.value = -20;
+
+                const chords = [
+                    ["C3", "E3", "G3", "B3", "D4"],
+                    ["F3", "A3", "C4", "E4", "G4"],
+                    ["A3", "C4", "E4", "G4", "B4"],
+                    ["G3", "C4", "D4", "G4"]
+                ];
+                
+                let chordIndex = 0;
+                
+                ambientLoop = new Tone.Loop(time => {
+                    const currentChord = chords[chordIndex];
+                    synth.triggerAttackRelease(currentChord, "5n", time);
+                    chordIndex = (chordIndex + 1) % chords.length;
+                }, "6s").start(0);
+
+                Tone.Transport.start();
+                icon.className = 'fa-solid fa-volume-high';
+                isMuted = false;
+                
+                playShortChime();
+            } else {
+                Tone.Transport.stop();
+                if (ambientLoop) ambientLoop.dispose();
+                if (synth) {
+                    synth.releaseAll();
+                    synth.dispose();
+                }
+                icon.className = 'fa-solid fa-volume-xmark';
+                isMuted = true;
+            }
+        }
+
+        function playShortChime() {
+            if (isMuted || !synth) return;
+            const now = Tone.now();
+            synth.triggerAttackRelease("C5", "8n", now);
+            synth.triggerAttackRelease("E5", "8n", now + 0.15);
+            synth.triggerAttackRelease("G5", "8n", now + 0.3);
+            synth.triggerAttackRelease("B5", "4n", now + 0.45);
+        }
+
+        function playSoftSuccess() {
+            if (isMuted || !synth) return;
+            const now = Tone.now();
+            synth.triggerAttackRelease("F5", "4n", now);
+            synth.triggerAttackRelease("A5", "4n", now + 0.2);
+            synth.triggerAttackRelease("C6", "2n", now + 0.4);
+        }
+
+        // App Navigation & Logic Flow
+        function startAssessment() {
+            answers = { mood: '', categories: [], detail: '', tone: '' };
+            currentStep = 0;
+            
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-breathing-only').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            
+            const assScreen = document.getElementById('screen-assessment');
+            assScreen.classList.remove('hidden');
+            
+            renderQuestion();
+            playShortChime();
+        }
+
+        function restartApp() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            playShortChime();
+        }
+
+        // Update top-level progress visual
+        function updateProgressBar() {
+            const percentage = ((currentStep + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function renderQuestion() {
+            const q = questions[currentStep];
+            const container = document.getElementById('question-container');
+            updateProgressBar();
+
+            let html = `
+                <div class="space-y-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-purple-400">ステップ ${currentStep + 1} / ${questions.length}</span>
+                    <h3 class="text-lg md:text-xl font-bold text-white tracking-wide">${q.title}</h3>
+                    <p class="text-xs md:text-sm text-slate-300 font-light">${q.subtitle}</p>
+                </div>
+            `;
+
+            if (q.type === 'mood') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">`;
+                q.options.forEach(opt => {
+                    const isSelected = answers.mood === opt.value ? 'border-purple-500 bg-purple-500/10 text-white' : 'border-slate-700/60 hover:bg-white/5 text-slate-300';
+                    html += `
+                        <button onclick="selectMood('${opt.value}')" class="flex items-center gap-4 p-4 rounded-2xl border text-left transition duration-300 ${isSelected}">
+                            <span class="text-3xl">${opt.emoji}</span>
+                            <div>
+                                <span class="font-medium text-sm block">${opt.label}</span>
+                            </div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            } 
+            else if (q.type === 'checkbox-text') {
+                html += `<div class="space-y-4 mt-6">`;
+                html += `<p class="text-xs font-semibold text-purple-400">該当するもの（複数選択可）</p>`;
+                html += `<div class="flex flex-wrap gap-2.5">`;
+                q.tags.forEach(tag => {
+                    const isSelected = answers.categories.includes(tag.value) ? 'bg-purple-500 text-white border-purple-400' : 'bg-slate-800/60 text-slate-300 border-slate-700/50 hover:bg-slate-700/50';
+                    html += `
+                        <button onclick="toggleCategory('${tag.value}')" class="px-3.5 py-2 rounded-xl text-xs font-medium border transition-all duration-300 ${isSelected}">
+                            ${tag.label}
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+                
+                html += `
+                    <div class="space-y-2 pt-4">
+                        <label class="text-xs font-semibold text-purple-400 block">もう少し詳しく（自由入力・空欄もOK）</label>
+                        <textarea id="detail-input" oninput="updateDetail(this.value)" placeholder="${q.placeholder}" class="w-full h-28 bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all duration-300">${answers.detail}</textarea>
+                    </div>
+                `;
+                html += `</div>`;
+            }
+            else if (q.type === 'radio') {
+                html += `<div class="space-y-3.5 mt-6">`;
+                q.options.forEach(opt => {
+                    const isSelected = answers.tone === opt.value ? 'border-purple-500 bg-purple-500/10 text-white' : 'border-slate-700/60 hover:bg-white/5 text-slate-300';
+                    html += `
+                        <button onclick="selectTone('${opt.value}')" class="w-full flex justify-between items-center p-4 rounded-2xl border text-left transition duration-300 ${isSelected}">
+                            <div class="space-y-1">
+                                <span class="font-medium text-sm block">${opt.label}</span>
+                                <span class="text-xs opacity-60 block font-light">${opt.desc}</span>
+                            </div>
+                            <div class="w-5 h-5 rounded-full border-2 ${answers.tone === opt.value ? 'border-purple-500 bg-purple-500' : 'border-slate-500'} flex items-center justify-center">
+                                ${answers.tone === opt.value ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : ''}
+                            </div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+            document.getElementById('btn-back').style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+            validateNextButton();
+        }
+
+        // Interactive Selection Actions
+        function selectMood(moodValue) {
+            answers.mood = moodValue;
+            playShortChime();
+            nextQuestion();
+        }
+
+        function toggleCategory(catValue) {
+            const index = answers.categories.indexOf(catValue);
+            if (index > -1) {
+                answers.categories.splice(index, 1);
+            } else {
+                answers.categories.push(catValue);
+            }
+            playShortChime();
+            renderQuestion();
+        }
+
+        function updateDetail(val) {
+            answers.detail = val;
+        }
+
+        function selectTone(toneValue) {
+            answers.tone = toneValue;
+            playShortChime();
+            renderQuestion();
+        }
+
+        function validateNextButton() {
+            const q = questions[currentStep];
+            const btn = document.getElementById('btn-next');
+            let isValid = false;
+
+            if (q.type === 'mood') {
+                isValid = answers.mood !== '';
+            } else if (q.type === 'checkbox-text') {
+                isValid = true; // category & text is optional
+            } else if (q.type === 'radio') {
+                isValid = answers.tone !== '';
+            }
+
+            btn.disabled = !isValid;
+            btn.className = isValid 
+                ? "px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium shadow-lg shadow-purple-600/20 transition flex items-center gap-2 text-sm cursor-pointer"
+                : "px-6 py-2.5 rounded-xl bg-slate-800 text-slate-500 font-medium border border-slate-700/50 transition flex items-center gap-2 text-sm cursor-not-allowed";
+        }
+
+        function previousQuestion() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderQuestion();
+                playShortChime();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentStep < questions.length - 1) {
+                currentStep++;
+                renderQuestion();
+                playShortChime();
+            } else {
+                // Compile information with a beautiful 3-second breathing calibration phase
+                generateAmuletLocally();
+            }
+        }
+
+        // Breathing guide synchronization
+        let breathInterval;
+        function startBreathingSync() {
+            const steps = [
+                { text: '吸って...', duration: 4, isBreatheIn: true },
+                { text: '止めて...', duration: 2, isHold: true },
+                { text: '吐いて...', duration: 4, isBreatheIn: false }
+            ];
+            
+            let currentPhase = 0;
+            let counter = steps[currentPhase].duration;
+            
+            const updateUI = () => {
+                const phase = steps[currentPhase];
+                const activeCircle = document.getElementById('breath-circle');
+                const activeText = document.getElementById('breath-text');
+                const activeTimer = document.getElementById('breath-timer');
+                
+                const activeCircleM = document.getElementById('breath-circle-manual');
+                const activeTextM = document.getElementById('breath-text-manual');
+                const activeTimerM = document.getElementById('breath-timer-manual');
+
+                if (activeText) activeText.innerText = phase.text;
+                if (activeTimer) activeTimer.innerText = `${counter}秒`;
+                if (activeTextM) activeTextM.innerText = phase.text;
+                if (activeTimerM) activeTimerM.innerText = `${counter}秒`;
+
+                const applyScale = (el, scale) => {
+                    if (el) el.style.transform = `scale(${scale})`;
+                };
+
+                if (phase.isBreatheIn) {
+                    const progress = (phase.duration - counter) / phase.duration;
+                    const scale = 0.85 + (0.35 * progress);
+                    applyScale(activeCircle, scale);
+                    applyScale(activeCircleM, scale);
+                } else if (phase.isHold) {
+                    applyScale(activeCircle, 1.2);
+                    applyScale(activeCircleM, 1.2);
+                } else {
+                    const progress = (phase.duration - counter) / phase.duration;
+                    const scale = 1.2 - (0.35 * progress);
+                    applyScale(activeCircle, scale);
+                    applyScale(activeCircleM, scale);
+                }
+
+                counter--;
+                if (counter < 0) {
+                    currentPhase = (currentPhase + 1) % steps.length;
+                    counter = steps[currentPhase].duration;
+                }
+            };
+
+            updateUI();
+            if (breathInterval) clearInterval(breathInterval);
+            breathInterval = setInterval(updateUI, 1000);
+        }
+
+        function showBreathingSession() {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-assessment').classList.add('hidden');
+            document.getElementById('screen-loading').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            
+            document.getElementById('screen-breathing-only').classList.remove('hidden');
+            playShortChime();
+        }
+
+        function exitBreathingSession() {
+            document.getElementById('screen-breathing-only').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            playShortChime();
+        }
+
+        // Local Compassionate Generation Logic (No Key Required!)
+        function generateAmuletLocally() {
+            document.getElementById('screen-assessment').classList.add('hidden');
+            document.getElementById('screen-loading').classList.remove('hidden');
+
+            // Simulate mind synthesis with therapeutic loading delay of exactly 3 seconds
+            setTimeout(() => {
+                const result = buildCustomAmulet(answers);
+                renderAmuletResult(result);
+            }, 3000);
+        }
+
+        function buildCustomAmulet(answers) {
+            const mood = answers.mood || 'neutral';
+            const tone = answers.tone || 'empathy';
+            const categories = answers.categories.length > 0 ? answers.categories : ['none'];
+            const detail = answers.detail.trim();
+
+            const moodData = localAmuletDB.moodTemplates[mood] || localAmuletDB.moodTemplates.neutral;
+            const toneData = localAmuletDB.toneModifiers[tone] || localAmuletDB.toneModifiers.empathy;
+
+            // 1. Build the dynamic title
+            const title = `${toneData.titlePrefix} ～心に灯るやわらかな光～`;
+
+            // 2. Build the deeply empathetic custom message paragraph
+            let message = `${moodData.intro}\n\n`;
+
+            // Integrate category templates
+            categories.forEach(cat => {
+                const text = moodData.categories[cat] || moodData.categories['none'];
+                message += `${text}\n`;
+            });
+
+            // If user input custom text, process and echo it reflectively
+            if (detail) {
+                // Clean up any overly long user texts for nicer card rendering
+                const cleanDetail = detail.length > 40 ? detail.substring(0, 37) + '...' : detail;
+                message += `\nあなたが書いてくれた『${cleanDetail}』という言葉。それをここに打ち明けてくれたこと自体が、心が回復へ一歩踏み出した証です。その重荷はもう、あなたの心の中だけで抱えなくて大丈夫ですよ。\n`;
+            }
+
+            // Append beautiful tone-specific suffix
+            message += toneData.suffix;
+
+            // 3. Assemble dynamic self-cares matching the chosen categories
+            let selfCareList = [];
+            categories.forEach(cat => {
+                const cares = localAmuletDB.selfCares[cat] || localAmuletDB.selfCares['none'];
+                selfCareList.push(...cares);
+            });
+
+            // Deduplicate and sample exactly 3 elements
+            selfCareList = [...new Set(selfCareList)];
+            if (selfCareList.length < 3) {
+                selfCareList.push(...localAmuletDB.selfCares['none']);
+            }
+            selfCareList = selfCareList.slice(0, 3);
+
+            return {
+                title: title,
+                message: message,
+                positiveAffirmation: toneData.affirmation,
+                selfCareList: selfCareList
+            };
+        }
+
+        // Render generated outcome on the card
+        function renderAmuletResult(data) {
+            document.getElementById('screen-loading').classList.add('hidden');
+            const resultScreen = document.getElementById('screen-result');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('result-title').innerText = data.title;
+            document.getElementById('result-message').innerText = data.message;
+            document.getElementById('result-affirmation').innerText = data.positiveAffirmation;
+
+            // Populate Selfcare Tips
+            const scContainer = document.getElementById('selfcare-container');
+            scContainer.innerHTML = '';
+            
+            const icons = ['fa-leaf', 'fa-mug-hot', 'fa-cloud-moon'];
+            const colors = ['text-emerald-400 bg-emerald-500/10 border-emerald-500/20', 'text-amber-400 bg-amber-500/10 border-amber-500/20', 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20'];
+
+            data.selfCareList.forEach((item, index) => {
+                scContainer.innerHTML += `
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-700/50 flex flex-col justify-between text-left h-full hover:border-purple-500/30 transition-all duration-300">
+                        <div class="space-y-2">
+                            <div class="w-8 h-8 rounded-full ${colors[index % colors.length]} flex items-center justify-center border text-xs">
+                                <i class="fa-solid ${icons[index % icons.length]}"></i>
+                            </div>
+                            <h5 class="text-xs font-bold text-slate-100">${item.title}</h5>
+                            <p class="text-[11px] text-slate-300 leading-relaxed font-light">${item.description}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            playSoftSuccess();
+        }
+
+        // Clipboard operations utilizing older browser APIs as robust fallback
+        function copyToClipboard() {
+            const title = document.getElementById('result-title').innerText;
+            const msg = document.getElementById('result-message').innerText;
+            const aff = document.getElementById('result-affirmation').innerText;
+            
+            const fullText = `【ココロお守り】\n\n■ ${title}\n\n${msg}\n\n■ アファメーション\n${aff}\n\n#ココロお守り #マインドフルネス`;
+
+            const el = document.createElement('textarea');
+            el.value = fullText;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            const toast = document.getElementById('toast-message');
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            
+            playShortChime();
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
